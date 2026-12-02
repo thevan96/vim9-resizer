@@ -9,7 +9,7 @@ endif
 vim9script
 g:loaded_vim9_resizer = true
 
-import autoload '../autoload/vim9_resizer.vim'
+import autoload '../autoload/vim9_resizer.vim' as vim9resizer
 
-command! -nargs=0 Resizer vim9_resizer.Start()
-nnoremap <silent> <Plug>(Resizer) <ScriptCmd>vim9_resizer.Start()<cr>
+command! -nargs=0 Resizer vim9resizer.Start()
+nnoremap <silent> <Plug>(Resizer) <ScriptCmd>vim9resizer.Start()<cr>
