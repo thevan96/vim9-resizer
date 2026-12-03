@@ -1,10 +1,10 @@
 vim9script
 
 const defaultStep = 3
-const prompt = 'Use h/l: shrink/grow width j/k: shrink/grow height, =: equal window, Enter: OK, q/Esc: quit'
+const prompt = 'Use h/j/k/l: resize window, =: equal window, Enter: OK, q/Esc: quit'
 
 def ReadStep(): number
-  var value = get(g:, 'resizer_step', defaultStep)
+  var value = get(g:, 'vim9_resizer_step', defaultStep)
   if type(value) == v:t_number && value > 0
     return <number>value
   endif
@@ -46,11 +46,33 @@ def ShowPrompt()
 enddef
 
 def KeyToAct(key: string, step: number): dict<func>
-  var actions: dict<func> = {}
-  actions.h = () => ShrinkWidth(step)
-  actions.l = () => GrowWidth(step)
-  actions.k = () => GrowHeight(step)
-  actions.j = () => ShrinkHeight(step)
+  var actions: dict<func> = {
+    h: () => ShrinkWidth(step),
+    l: () => GrowWidth(step),
+    j: () => GrowHeight(step),
+    k: () => ShrinkHeight(step),
+  }
+  var cur = winnr()
+  var left = winnr('h')
+  var right = winnr('l')
+  var top = winnr('k')
+  var bottom = winnr('j')
+
+  var isCurEdgeRight = cur == right
+  var isSameHeightLeft = cur != left && winheight(cur) == winheight(left)
+  var isSameHeightRight = cur != right && winheight(cur) == winheight(right)
+  if isCurEdgeRight || (isSameHeightLeft && !isSameHeightRight)
+    actions.h = () => GrowWidth(step)
+    actions.l = () => ShrinkWidth(step)
+  endif
+
+  var isCurEdgeBottom = cur == bottom
+  var isSameWidthTop = cur != top && winwidth(cur) == winwidth(top)
+  var isSameWidthBottom = cur != bottom && winwidth(cur) == winwidth(bottom)
+  if isCurEdgeBottom || (isSameWidthTop && !isSameWidthBottom)
+    actions.j = () => ShrinkHeight(step)
+    actions.k = () => GrowHeight(step)
+  endif
 
   return actions
 enddef
@@ -64,10 +86,11 @@ export def Start()
   defer RestoreMoreOption(oldMore)
 
   var originalLayout = winrestcmd()
-  var state: dict<any> = { step: ReadStep()}
+  var state: dict<any> = { step: ReadStep() }
   var step = <number>state.step
 
   set nomore
+
   ShowPrompt()
   while true
     var key = getcharstr()
