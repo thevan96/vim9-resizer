@@ -1,7 +1,7 @@
 vim9script
 
 const defaultStep = 3
-const prompt = 'Use [h/j/k/l]: resize window, [=]: equal window, [Enter]: OK, [q/Esc]: quit/cancel'
+const prompt = 'Use h/l: shrink/grow width j/k: shrink/grow height, =: equal window, Enter: OK, q/Esc: quit'
 
 def ReadStep(): number
   var value = get(g:, 'resizer_step', defaultStep)
@@ -45,39 +45,12 @@ def ShowPrompt()
   echo prompt
 enddef
 
-def Edges(): dict<bool>
-  var cur = winnr()
-  return  {
-    left:  winnr('h') == cur,
-    right: winnr('l') == cur,
-    top:   winnr('k') == cur,
-    bottom: winnr('j') == cur,
-  }
-enddef
-
-def KeyToAct(edges: dict<bool>, step: number): dict<func>
+def KeyToAct(key: string, step: number): dict<func>
   var actions: dict<func> = {}
-  if !edges.right && !edges.left
-    actions.l = () => ShrinkWidth(step)
-    actions.h = () => GrowWidth(step)
-  elseif !edges.right
-    actions.h = () => ShrinkWidth(step)
-    actions.l = () => GrowWidth(step)
-  elseif !edges.left
-    actions.h = () => GrowWidth(step)
-    actions.l = () => ShrinkWidth(step)
-  endif
-
-  if !edges.bottom && !edges.top
-    actions.k = () => GrowHeight(step)
-    actions.j = () => ShrinkHeight(step)
-  elseif !edges.bottom
-    actions.j = () => GrowHeight(step)
-    actions.k = () => ShrinkHeight(step)
-  elseif !edges.top
-    actions.j = () => ShrinkHeight(step)
-    actions.k = () => GrowHeight(step)
-  endif
+  actions.h = () => ShrinkWidth(step)
+  actions.l = () => GrowWidth(step)
+  actions.k = () => GrowHeight(step)
+  actions.j = () => ShrinkHeight(step)
 
   return actions
 enddef
@@ -101,7 +74,7 @@ export def Start()
     if key == 'q' || key == "\<ESC>"
       exe originalLayout
       redraw
-      echo 'Cancel!'
+      echo 'Quit!'
       break
     elseif key == "\<CR>"
       redraw
@@ -113,7 +86,7 @@ export def Start()
       continue
     endif
 
-    var keyToAct = KeyToAct(Edges(), step)
+    var keyToAct = KeyToAct(key, step)
     if has_key(keyToAct, key)
       var Action: func = keyToAct[key]
       Action()
