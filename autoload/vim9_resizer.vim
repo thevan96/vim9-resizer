@@ -1,7 +1,7 @@
 vim9script
 
 const defaultStep = 3
-const prompt = 'Use [h/j/k/l]: resize window, [=]: equal window, [Enter]: OK, [q]: Cancel'
+const prompt = 'Use [h/j/k/l]: resize window, [=]: equal window, [Enter]: OK, [q/Esc]: quit/cancel'
 
 def ReadStep(): number
   var value = get(g:, 'resizer_step', defaultStep)
@@ -98,7 +98,7 @@ export def Start()
   ShowPrompt()
   while true
     var key = getcharstr()
-    if key == 'q'
+    if key == 'q' || key == "\<ESC>"
       exe originalLayout
       redraw
       echo 'Cancel!'
