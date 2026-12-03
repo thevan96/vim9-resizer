@@ -1,0 +1,100 @@
+*vim9_resizer.txt*  Resize Vim windows interactively
+
+vim9-resizer                                      *vim9_resizer*
+
+CONTENTS                                                *vim9_resizer-contents*
+
+1. Introduction ....................|vim9_resizer-intro|
+2. Requirements ....................|vim9_resizer-requirements|
+3. Installation ....................|vim9_resizer-install|
+4. Usage ...........................|vim9_resizer-usage|
+5. Keys ............................|vim9_resizer-keys|
+6. Configuration .................. |vim9_resizer-config|
+7. Commands and mappings .......... |vim9_resizer-mappings|
+
+
+1. INTRODUCTION                                        *vim9_resizer-intro*
+
+vim9-resizer lets you interactively resize the current window with the
+h, j, k, and l keys. The direction each key grows or shrinks the window may
+change according to the current window's position and neighboring windows.
+
+
+2. REQUIREMENTS                                  *vim9_resizer-requirements*
+
+This plugin requires Vim 9.0 or later with Vim9 script support.
+
+
+3. INSTALLATION                                      *vim9_resizer-install*
+
+Install the repository in a Vim package directory under 'packpath', for
+example:
+
+  pack/<name>/start/vim9-resizer/
+
+The directory should contain the plugin's plugin/, autoload/, and doc/
+directories. A package installed in start/ loads automatically. For a package
+installed in opt/, load it with:
+
+  :packadd vim9-resizer
+
+
+4. USAGE                                                *vim9_resizer-usage*
+
+Run:
+
+  :Resizer
+
+The plugin displays a prompt and enters resize mode. Use the keys described
+in |vim9_resizer-keys|. Press <CR> to finish and keep the resulting window
+sizes. Press q or <Esc> to quit and restore the saved window sizes.
+
+
+5. KEYS                                                  *vim9_resizer-keys*
+
+h    Resize the current window's width. Depending on the window layout, this
+     may grow or shrink the window.
+
+l    Resize the current window's width in the opposite direction to h.
+
+j    Resize the current window's height. Depending on the window layout, this
+     may grow or shrink the window.
+
+k    Resize the current window's height in the opposite direction to j.
+
+=    Equalize window sizes. Resize mode remains active.
+
+<CR> Finish resize mode and keep the current window sizes.
+
+q
+<Esc> Quit resize mode and restore the saved window sizes.
+
+
+6. CONFIGURATION                                    *vim9_resizer-config*
+
+                                                *g:vim9_resizer_step*
+Set the resize increment with the global variable g:vim9_resizer_step:
+
+  let g:vim9_resizer_step = 5
+
+The value must be a positive number. The default is 3. If the variable is
+unset or its value is invalid, the default is used. Set this variable before
+starting resize mode for it to affect that session.
+
+
+7. COMMANDS AND MAPPINGS                         *vim9_resizer-mappings*
+
+                                                *:Resizer*
+:Resizer
+    Start interactive window resize mode.
+
+                                                *<Plug>(Resizer)*
+<Plug>(Resizer)
+    Plug mapping for starting resize mode. For example, to start it with
+    <Leader>r, add this to your vimrc:
+
+      nnoremap <silent> <Leader>r <Plug>(Resizer)
+
+No default keyboard mapping is defined.
+
+  vim:tw=78:ts=8:noet:ft=help:norl:
