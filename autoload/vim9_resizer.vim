@@ -45,36 +45,43 @@ def ShowPrompt()
   echo prompt
 enddef
 
-def KeyToAct(key: string, step: number): dict<func>
-  var actions: dict<func> = {
-    h: () => ShrinkWidth(step),
-    l: () => GrowWidth(step),
-    j: () => GrowHeight(step),
-    k: () => ShrinkHeight(step),
-  }
+def QuitOrCancel(prevLayout: string)
+  exe prevLayout
+  redraw
+  echo 'Quit!'
+enddef
+
+def EqualsWindow()
+  wincmd =
+enddef
+
+def Ok()
+  redraw
+  echo 'OK!'
+enddef
+
+def ChangeAct(act: dict<func>, step: number): void
   var cur = winnr()
   var left = winnr('h')
   var right = winnr('l')
   var top = winnr('k')
   var bottom = winnr('j')
 
-  var isCurEdgeRight = cur == right
+  var isEdgeRight = cur == right
   var isSameHeightLeft = cur != left && winheight(cur) == winheight(left)
   var isSameHeightRight = cur != right && winheight(cur) == winheight(right)
-  if isCurEdgeRight || (isSameHeightLeft && !isSameHeightRight)
-    actions.h = () => GrowWidth(step)
-    actions.l = () => ShrinkWidth(step)
+  if isEdgeRight || (isSameHeightLeft && !isSameHeightRight)
+    act.h = () => GrowWidth(step)
+    act.l = () => ShrinkWidth(step)
   endif
 
-  var isCurEdgeBottom = cur == bottom
+  var isEdgeBottom = cur == bottom
   var isSameWidthTop = cur != top && winwidth(cur) == winwidth(top)
   var isSameWidthBottom = cur != bottom && winwidth(cur) == winwidth(bottom)
-  if isCurEdgeBottom || (isSameWidthTop && !isSameWidthBottom)
-    actions.j = () => ShrinkHeight(step)
-    actions.k = () => GrowHeight(step)
+  if isEdgeBottom || (isSameWidthTop && !isSameWidthBottom)
+    act.j = () => ShrinkHeight(step)
+    act.k = () => GrowHeight(step)
   endif
-
-  return actions
 enddef
 
 def RestoreMoreOption(value: bool)
@@ -83,37 +90,34 @@ enddef
 
 export def Start()
   var oldMore = &more
+  set nomore
   defer RestoreMoreOption(oldMore)
 
   var originalLayout = winrestcmd()
-  var state: dict<any> = { step: ReadStep() }
-  var step = <number>state.step
+  var step = ReadStep()
 
-  set nomore
+  var keyWithActions: dict<func> = {
+    h: () => ShrinkWidth(step),
+    l: () => GrowWidth(step),
+    j: () => GrowHeight(step),
+    k: () => ShrinkHeight(step),
+    q: () => QuitOrCancel(originalLayout),
+    "\<Esc>": () => QuitOrCancel(originalLayout),
+    "\<CR>": Ok,
+    '=': EqualsWindow,
+  }
+  ChangeAct(keyWithActions, step)
 
-  ShowPrompt()
   while true
+    ShowPrompt()
     var key = getcharstr()
-    if key == 'q' || key == "\<ESC>"
-      exe originalLayout
-      redraw
-      echo 'Quit!'
-      break
-    elseif key == "\<CR>"
-      redraw
-      echo 'OK!'
-      break
-    elseif key == '='
-      wincmd =
-      ShowPrompt()
-      continue
+    if has_key(keyWithActions, key)
+      keyWithActions[key]()
     endif
 
-    var keyToAct = KeyToAct(key, step)
-    if has_key(keyToAct, key)
-      var Action: func = keyToAct[key]
-      Action()
-      ShowPrompt()
+    if key == 'q' || key == "\<Esc>" || key == "\<CR>"
+      break
     endif
   endwhile
+
 enddef
